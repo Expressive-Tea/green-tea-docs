@@ -111,7 +111,10 @@ evidence. `bus` is also a reserved token name, so nothing you declare can quietl
 | `request:step:enter` / `:leave` / `:error` | one step of the pipeline |
 | `boot:provider:start` / `:ok` / `:fail` | a provider booting |
 | `stream:open` / `:close` / `:error` | an SSE, ndjson or WebSocket connection — see [below](#a-stream-is-not-a-request) |
-| `mesh:connect` / `:disconnect` / `:rpc:error` | mesh links |
+| `mesh:connect` / `:disconnect` | mesh links. On a teacup they carry `url` (the teapot); on a teapot, `scope` is the teacup's id under `mesh.secrets` |
+| `mesh:rpc` | one teacup→teapot call that answered, with `name` (token or route), `url`, `durationMs` and the request's `requestId`/`traceId` |
+| `mesh:rpc:error` | a call that failed: the same fields plus `status`, including a 504 timeout and a 503 when the link drops mid-call. On a teapot it carries `scope` (the calling teacup) instead of `url` |
+| `mesh:degraded` / `mesh:restored` | a token a local node needs is served 503 because its teapot is absent, and later served again ([mesh](/docs/guides/mesh/#when-a-teapot-is-not-there-yet)) |
 | `mesh:boot:retry` | a teapot that has not come up yet, still inside the boot grace ([mesh](/docs/guides/mesh/)) |
 | `mesh:routes` | a teapot's routes changed after boot — it connected late, came back with different routes, or gave up — with `{ url, added, removed }`, each route as `'METHOD /pattern'` |
 | `plugin:mounted` | a plugin registered |

@@ -313,22 +313,26 @@ mesh: { teapots: [...], bootTimeoutMs: 30_000 }   // the default is timeoutMs
 mesh: { teapots: [...], bootTimeoutMs: 0 }        // one attempt, no grace
 ```
 
+Every teapot gets its budget at the same time: they are connected in parallel, so three absent teapots cost one `bootTimeoutMs`, not three. Their steps and routes still register in config order, so the graph does not depend on which one answers first.
+
 Within that budget the connection is retried with backoff. When it passes, the teacup **warns and starts without that teapot**, and keeps retrying it in the background with the `reconnect` backoff (not with `reconnect: false`). It can, because every export is a step or a proxied route: nothing needed that link resolved *at boot*, and a step is nothing but later.
 
 Starting is not degrading, though, and the difference is worth stating exactly. A teapot that never connected sent no manifest, so the teacup learned nothing about it — no step runners, no routes, a graph identical to the one it would have had if that teapot were never configured. Its routes therefore **404**, through the ordinary unmatched-route path, because nothing was ever registered to match. **503** is what a teapot that connected and *later* died answers: that link exists, its steps and routes are registered, and the dead link is what returns the status. Never reachable and reachable-then-gone are different situations, and they read differently on purpose.
 
-**When a late teapot connects, its routes are served, with no restart. Its steps are not added**, because the graph was validated at boot without them. A local node that needed one of them has already failed the boot, as described below, so nothing that is running depends on them.
+**When a late teapot connects, its routes are served, with no restart. Its steps are not added**, because the graph was validated at boot without them, except the ones a local node needs, which come back as described below.
 
 The warning names the teapot and says no manifest was exchanged, so a 404 on one of its routes before it connects has a line to point back to:
 
 ```
 mesh: teapot ws://a/__mesh__/control unreachable after 7 attempt(s) over 30000ms (…) — starting
 without it. No manifest was ever exchanged, so none of its steps or routes are in this graph: its
-routes 404 like any path that was never registered, and the boot still fails if anything local
-needs one of its tokens. This line is what a later 404 on one of its routes points back to.
+routes 404 like any path that was never registered, and what local nodes need from it answers 503
+until it connects. This line is what a later 404 on one of its routes points back to.
 ```
 
-That last clause is the one thing that still stops a deploy: a local step or handler that `@needs` a token only that teapot exported **fails the boot**, naming the teapot that did not connect. So a teacup that does not depend on an absent teapot starts, and one that does still fails where you can see it. To make a teapot's absence fatal on purpose, have something local need one of its tokens.
+**What local nodes need from an absent teapot is served degraded.** When a local step or handler `@needs` a token nothing provides and at least one teapot did not connect, the teacup does not fail the boot: it registers a request-scope step for that token which answers **503** with `retry-after`. It warns once, naming the token, the absent teapots and a did-you-mean hint, and emits `mesh:degraded`. When a late teapot exports the token it is served again and `mesh:restored` fires. If every late teapot connects and none exports it, one error says so, which is almost always a typo.
+
+With every teapot connected at boot an unknown token still **fails the boot**, so a typo stays a boot error. The mesh contributes request-scope steps only, never providers.
 
 **A refusal is not retried.** A wrong secret or a protocol-version mismatch is the teapot's decision and will be the same decision in thirty seconds, so it fails at once rather than spending the whole budget to reach an identical error. The same refusal while a link is reconnecting ends the link, as [above](#reconnecting). The two are told apart by whether the socket ever opened: a peer that accepted the connection and then hung up rejected you on purpose, while one that never accepted it may simply not be listening yet.
 
@@ -342,6 +346,72 @@ The envelope also carries `url`, so a proxied handler sees the path its caller a
 
 Both are **optional on the wire**, which is why the protocol version did not move for them: a teapot running an older green-tea ignores what it does not recognise and keeps answering. You lose the correlation of that hop and nothing else.
 
+## Who is calling: per-teacup identity
+
+With one shared `secret` a teapot cannot tell its teacups apart, and the secret cannot change without taking every peer down at once. `secrets` gives each teacup its own, keyed by an id you choose:
+
+```typescript
+// teapot
+mesh: { secrets: { web: process.env.WEB_SECRET!, jobs: [process.env.JOBS_OLD!, process.env.JOBS_NEW!] } }
+
+// teacup "jobs": unchanged, it sends its own secret as before
+mesh: { teapots: [{ url: 'wss://billing:3002/__mesh__/control', secret: process.env.JOBS_NEW! }] }
+```
+
+The teapot knows who connected from **which secret matched**. Nothing new travels on the wire: the `hello` frame and protocol v1 are unchanged, and a teacup needs no change to be identified.
+
+The id arrives as `scope` on the teapot's `mesh:connect`, `mesh:disconnect` and `mesh:rpc:error` events ([lifecycle events](/docs/guides/observability/)). Under the shared `secret` it is unset.
+
+**Rotating a secret.** A list accepts every secret in it. Add the new one next to the old, move the teacup to the new one, then drop the old: no moment where the teacup and the teapot disagree.
+
+Boot refuses what would make the identity a guess or the gate empty: `secret` and `secrets` together, two teacups sharing a secret, an empty secret or an empty list. Each handshake compares every configured secret with no early exit, so its timing says nothing about which teacups exist.
+
+## Mutual TLS
+
+`wss://` encrypts the link; mutual TLS also decides **which teacups may open it**: a teacup without a client certificate the teapot's CA signed never reaches the handshake.
+
+The teapot side is the TLS `createApp` already has, served with `app.listen()`:
+
+```typescript
+import type { TlsOptions } from '@green-tea/core';
+
+const teapot = createApp({
+  modules: [BillingModule],
+  experimental: true,
+  // requestCert and rejectUnauthorized are not declared on TlsOptions yet (the API freeze holds
+  // the type until stable); listen() hands them to node:https as given.
+  tls: { key, cert, ca: clientCa, requestCert: true, rejectUnauthorized: true } as TlsOptions,
+  mesh: { secrets: { web: webSecret } },
+});
+await teapot.listen(3002);
+```
+
+The teacup presents its certificate per teapot:
+
+```typescript
+mesh: {
+  teapots: [{
+    url: 'wss://billing:3002/__mesh__/control',
+    secret: webSecret,
+    tls: { cert: webCert, key: webKey, ca: serverCa },
+  }],
+}
+```
+
+- `cert` and `key` go together; `ca` is the authority that signed the **teapot's** certificate, when the runtime would not trust it. `ca` alone trusts a private teapot without presenting a certificate.
+- `tls` needs a `wss://` url, and `createApp` refuses it on `ws://` or with a `cert` but no `key`.
+- The teacup connects through the `ws` peer dependency on every runtime, because no platform `WebSocket` takes a client certificate the same way. It must be installed; without it `createApp` fails.
+
+**mTLS gates who connects; it does not say who they are.** Identity stays `secrets`. Reading it from the certificate is not portable: Bun exposes no peer certificate.
+
+| Teapot served with | Requires the client certificate |
+| --- | --- |
+| `app.listen()` on Node | yes |
+| `app.listen()` on Deno | yes (through `node:https`; `ws` must be installed) |
+| `app.listen()` on Bun | yes |
+| `serveDeno()` | **no**: `Deno.serve` has no client-certificate option. Use `listen()` for a Deno teapot |
+| `serveBun()` | not with `createApp({ tls })`, which it refuses. Use `listen()` |
+
 ## Keeping the control channel honest
 
 The channel is authenticated, but an unauthenticated peer still gets to send bytes at it, so two limits bound what it can do before proving anything:
@@ -350,6 +420,8 @@ The channel is authenticated, but an unauthenticated peer still gets to send byt
 - **Frame size and queue caps, tighter before `hello`.** `decode` runs `JSON.parse` on peer-controlled input, so an oversized frame is refused with close code `1009` *before* parsing, since parsing is the expensive part being defended. Until the peer's `hello` is accepted, the channel takes frames of at most 64 KiB and queues at most 16, closing `1009` or `1013` past that, so an unauthenticated peer can make a teapot hold about 1 MiB per connection. Once `hello` is accepted, a frame may be up to `6 × limits.maxBodyBytes + 1 MiB` (7,048,576 bytes at the 1 MB default) — six times because JSON escaping can grow a body that much, plus room for the envelope — and the queue holds 4,096 frames, or `maxWsQueue` if larger. These bounds are the control channel's own; user `@Ws` routes keep `maxWsMessageBytes` and `maxWsQueue`.
 
   On Node a peer that sends more than 64 KiB before its `hello` is dropped before `ws` assembles the frame. Bun and Deno offer no per-socket limit to hold that to, so there an unauthenticated peer can still make the teapot receive one frame up to the post-`hello` bound before it is refused. If untrusted peers can reach a Bun or Deno teapot's `/__mesh__/control`, limit frame size at the proxy in front of it.
+
+- **A cap on each teacup's concurrent calls.** `maxInflightPerPeer` (default 256) bounds how many RPCs one connection may have running on the teapot. Over the cap a call is refused before any work starts: the teapot answers 503 and emits `mesh:rpc:error` with `status: 503`, and the teacup's client gets `503` with `retry-after: 1`. A teacup that times out a call does not cancel it on the teapot, so without a cap a slow step lets one peer pile up unbounded work. It counts per connection. A cap that is not a positive integer fails the boot.
 
 :::caution[The secret travels in the handshake]
 The shared secret is sent verbatim in the `hello` frame. Over `ws://` that puts it in front of anyone on the path, so **use `wss://`**. `createApp` refuses a `ws://` teapot that is not on loopback (`localhost`, `127.0.0.0/8`, `[::1]`), before anything connects. A private network that already encrypts the link, such as a service mesh doing mutual TLS, is a real deployment the framework cannot tell apart from an exposed one, so it can opt in with `mesh: { allowInsecure: true }`; each such teapot is still logged as a warning.
