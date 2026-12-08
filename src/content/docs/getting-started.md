@@ -1,11 +1,11 @@
 ---
-title: Getting started
-description: Install green-tea, configure TypeScript decorators, and build your first graph-based route.
+title: Build your first TypeScript API
+description: "Install @green-tea/core or scaffold with matcha, enable TypeScript decorators, and build your first API route with a provider and a request step."
 ---
 
 ## Scaffold it
 
-The fastest path is [matcha](/docs/guides/cli/), green-tea's CLI. It writes a project that runs on the first command — no wiring, no config:
+The fastest path is [matcha](/docs/guides/cli/), Green Tea's CLI. It writes a project that runs on the first command — no wiring, no config:
 
 ```bash
 matcha new my-api            # --runtime node (default) | deno | bun
@@ -21,21 +21,23 @@ npm install ws       # WebSocket routes (@Ws) and mesh
 npm install busboy   # multipart/form-data file uploads
 ```
 
+[Green Tea website](https://green-tea.expressive-tea.io/) · [Source on GitHub](https://github.com/Expressive-Tea/green-tea) · [@green-tea/core on npm](https://www.npmjs.com/package/@green-tea/core)
+
 Until the first stable release, release candidates publish under the npm `rc` dist-tag, and the
 older betas stay on `beta`. Install with `@rc` explicitly: the day a stable ships, `latest` moves to it
 and your installs stay on the channel you meant.
 
-green-tea runs on **Node ≥ 22, Deno, Bun, and the edge** — the same app, you only swap the entry point. This guide uses Node; see [runtimes](/docs/guides/runtimes/) for the others and for what the edge can't offer.
+Green Tea runs on **Node ≥ 22, Deno, Bun, and the edge** — the same app, you only swap the entry point. This guide uses Node; see [runtimes](/docs/guides/runtimes/) for the others and for what the edge can't offer.
 
 :::caution[Breaking in RC.1]
 Up to 26.9.0-beta.2, `@green-tea/core` ran on Node 18 and 20. Both are end-of-life, so from RC.1
-Node 22 is the minimum. If you deploy on Node 18 or 20, upgrade Node before you upgrade green-tea.
+Node 22 is the minimum. If you deploy on Node 18 or 20, upgrade Node before you upgrade Green Tea.
 :::
 
 From RC.1 the public API is frozen: releases up to the first stable one are fixes only. See
 [API stability](/docs/stability/) for what that covers and how deprecations work after stable.
 
-green-tea uses **legacy** TypeScript decorators. Enable them in your `tsconfig.json`:
+Green Tea uses **legacy** TypeScript decorators. Enable them in your `tsconfig.json`:
 
 ```json
 {
@@ -47,7 +49,7 @@ green-tea uses **legacy** TypeScript decorators. Enable them in your `tsconfig.j
 }
 ```
 
-You do **not** need `emitDecoratorMetadata` — green-tea records argument positions explicitly. See [Why legacy decorators](/docs/concepts/the-graph/#why-legacy-decorators) for the rationale.
+You do **not** need `emitDecoratorMetadata` — Green Tea records argument positions explicitly. See [Why legacy decorators](/docs/concepts/the-graph/#why-legacy-decorators) for the rationale.
 
 ## Your first app
 

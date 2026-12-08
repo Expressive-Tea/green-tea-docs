@@ -1,10 +1,10 @@
 ---
-title: AI coding agents
-description: "Point Claude Code, Codex, Cursor and other agents at the llms.txt that ships with green-tea."
+title: Set up AI coding agents with llms.txt
+description: "Give Claude Code, Codex, Cursor, or another coding agent the Green Tea llms.txt that matches your installed version, then check the code it writes."
 ---
 
-green-tea is new, so a coding agent's training data says Express: `app.use`, `next()`, `req.user = …`.
-None of that exists here. The fix is to give the agent green-tea's rules before it writes code, and
+Green Tea is new, so a coding agent's training data says Express: `app.use`, `next()`, `req.user = …`.
+None of that exists here. The fix is to give the agent Green Tea's rules before it writes code, and
 the framework ships them for you.
 
 ## What there is to read

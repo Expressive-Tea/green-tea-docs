@@ -1,6 +1,6 @@
 ---
 title: createApp options
-description: "Every option accepted by createApp and every method on the App it returns."
+description: "Look up createApp options for modules, plugins, request limits, and security, plus App methods for startup, shutdown, and graph inspection."
 ---
 
 ```typescript

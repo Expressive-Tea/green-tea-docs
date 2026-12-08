@@ -1,6 +1,6 @@
 ---
-title: Circuit breakers
-description: "Guarding a flaky upstream with a provider — and why resilience policy is not in core."
+title: Protect upstream calls with a circuit breaker
+description: "Wrap an upstream client in a circuit breaker inside a Green Tea provider, then test the failure and recovery paths with dependency overrides."
 ---
 
 An upstream service starts timing out. Every request to your API now waits the full timeout before
@@ -12,7 +12,7 @@ lets one request through to see whether the upstream recovered.
 
 ## Why this is a recipe and not a feature
 
-green-tea will not ship a `@CircuitBreaker` decorator, and the reason is the same one that keeps the
+Green Tea will not ship a `@CircuitBreaker` decorator, and the reason is the same one that keeps the
 dependency count at one: **resilience policy is application policy.** How many failures count as
 broken, how long to stay open, whether a 500 is a failure but a 404 is not — those answers differ per
 upstream, and a framework that picks them for you has either guessed or grown a configuration surface

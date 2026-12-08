@@ -1,9 +1,9 @@
 ---
-title: Error handling
-description: "Throw typed errors anywhere; render them however you like with onError."
+title: Handle HTTP errors and customize responses
+description: "Throw typed HTTP errors from Green Tea handlers and steps, return structured error bodies, and customize the response with the onError hook."
 ---
 
-Errors are **thrown, not returned**. Throw a typed error anywhere in the pipeline — a provider, a step, or a handler — and green-tea converts it to a response at one place.
+Errors are **thrown, not returned**. Throw a typed error anywhere in the pipeline — a provider, a step, or a handler — and Green Tea converts it to a response at one place.
 
 ## The typed errors
 

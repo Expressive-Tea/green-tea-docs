@@ -1,11 +1,11 @@
 ---
-title: Validation
-description: "Validate and coerce input with Standard Schema (zod, valibot, arktype)."
+title: Validate and coerce request input
+description: "Validate and coerce handler arguments with a Standard Schema library such as Zod, Valibot, or ArkType, and return field-level issues on invalid input."
 ---
 
 `@body`, `@query`, `@headers`, and `@param` accept an optional **Standard Schema**
 (the [`~standard` interface](https://standardschema.dev) shared by zod, valibot, arktype,
-and others). green-tea's core has **zero runtime dependency** on any of them — bring
+and others). Green Tea's core has **zero runtime dependency** on any of them — bring
 whichever validator you already use.
 
 ```typescript

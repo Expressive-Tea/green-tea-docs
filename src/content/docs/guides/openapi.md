@@ -1,9 +1,9 @@
 ---
-title: OpenAPI
-description: "Generate a structural OpenAPI 3.1 document from the route graph."
+title: Generate an OpenAPI 3.1 document
+description: "Generate an OpenAPI 3.1 document from the Green Tea route graph and serve it in development. See which route details the document includes."
 ---
 
-Because the request pipeline is [data you can read](/docs/concepts/the-graph/), green-tea can project it — the same way it renders [Mermaid/DOT](/docs/guides/introspection/), it emits **OpenAPI**.
+Because the request pipeline is [data you can read](/docs/concepts/the-graph/), Green Tea can project it — the same way it renders [Mermaid/DOT](/docs/guides/introspection/), it emits **OpenAPI**.
 
 ## `app.openapi()`
 

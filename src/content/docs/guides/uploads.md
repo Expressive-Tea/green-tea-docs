@@ -1,6 +1,6 @@
 ---
-title: File uploads
-description: "multipart parsing via the optional busboy peer dependency."
+title: Handle multipart file uploads
+description: "Parse multipart file uploads with the optional busboy dependency, set upload limits, and choose how to handle repeated form fields."
 ---
 
 A request with `Content-Type: multipart/form-data` makes `@body()` resolve to `{ fields, files }` instead of a plain object.

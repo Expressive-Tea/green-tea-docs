@@ -1,6 +1,6 @@
 ---
 title: Transport security
-description: "TLS and wss, secure-by-default headers, CORS, and trustProxy."
+description: "Configure TLS, CORS, security headers, and trusted proxies in Green Tea, and control which origins can open browser WebSocket connections."
 ---
 
 Four `createApp` options cover TLS, proxying, CORS, and response headers: `tls`,

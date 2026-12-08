@@ -1,5 +1,5 @@
 ---
-title: API stability
+title: API stability and deprecation policy
 description: "What the RC.1 freeze covers, what may change between RC.1 and stable, and why after stable only the first release of a year can break."
 ---
 
