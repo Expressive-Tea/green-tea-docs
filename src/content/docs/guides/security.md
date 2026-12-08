@@ -147,6 +147,14 @@ These hold by default, with nothing to turn on:
   keyed on it, such as a rate limiter, does not put every client in one bucket:
   [runtimes](/docs/guides/runtimes/#the-client-address--ctxip).
 
+## What core does not do
+
+Core ships TLS and wss, secure response headers, and CORS. Core leaves authentication,
+authorization, rate limiting, CSRF protection, and sessions to the application. Compose them through
+steps and plugins. The getting-started example uses an `Authenticate` step that provides `user` to
+handlers with `@needs('user')`. [Authenticate example](/docs/getting-started/#your-first-app) ·
+[Official plugins](/docs/guides/plugins/#write-one-publish-one)
+
 ## Defaults
 
 | Option | Default |

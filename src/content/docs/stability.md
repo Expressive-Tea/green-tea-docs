@@ -34,8 +34,11 @@ place to check: a release candidate with no `### Breaking` section changed no pu
 
 ## After stable: only the year breaks
 
-Versions are calendar versions, `YY.M.PATCH`, and npm reads the year as the major version. After
-the first stable release, a release inside a year (`26.12.0`, `27.3.1`) never removes or breaks a
+Versions are calendar versions, `YY.M.PATCH`, and npm reads the year as the major version.
+Write August as `26.8.0`. The form `26.08.0` is invalid because npm follows SemVer, which forbids
+leading zeros. [Semantic Versioning specification](https://semver.org/#spec-item-2)
+
+After the first stable release, a release inside a year (`26.12.0`, `27.3.1`) never removes or breaks a
 public API, so the range npm writes by default, `^26.12.0`, is safe to take. Breaking changes ship
 only in the **first release of a year** (`27.1.0`, `28.1.0`): that is the one release to read
 before upgrading, and a `^` range never crosses into it on its own.
