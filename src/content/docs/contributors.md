@@ -1,9 +1,9 @@
 ---
-title: Contributors
-description: "Who has shipped code in green-tea, and what they built."
+title: Contributors and what they built
+description: "See who contributed to Green Tea, which releases included their work, and where to find the issues and pull requests behind each change."
 ---
 
-green-tea is one person's spare-time project that other people have started shipping into. This page
+Green Tea is one person's spare-time project that other people have started shipping into. This page
 names them and what they built, because "thanks to our contributors" is worth nothing next to a
 sentence someone can point at.
 

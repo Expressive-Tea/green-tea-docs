@@ -1,6 +1,6 @@
 ---
-title: Plugins
-description: "Extending the app safely via bus.on, scope.add and onShutdown."
+title: Write and publish plugins
+description: "Write a plugin that observes request events, adds steps or providers within its scope, and cleans up resources when the app shuts down."
 ---
 
 A plugin is a named object — `{ name, mount(api) }` — whose `mount` receives the app's API at

@@ -1,6 +1,6 @@
 ---
-title: Testing
-description: "Swap any node with createApp overrides for fast, isolated tests."
+title: Test routes with dependency overrides
+description: "Use createApp overrides to swap providers or steps for test doubles, then exercise your Green Tea routes without starting real dependencies."
 ---
 
 Any provider or step is addressable by its **token**, so you can swap it for a test double

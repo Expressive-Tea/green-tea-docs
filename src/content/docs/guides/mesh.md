@@ -1,6 +1,6 @@
 ---
-title: Mesh (alpha)
-description: "Distributed dependency injection over a secret-gated WebSocket control channel."
+title: Run steps and routes across processes with Mesh
+description: "Use the experimental Green Tea Mesh to export steps and routes from one process and use them from another over an authenticated WebSocket link."
 ---
 
 :::caution[Alpha]
@@ -221,14 +221,14 @@ A route must be exported by exactly **one** teapot. If two export the same metho
 ```
 mesh: ambiguous remote route 'GET /api/shape/:name' from ws://b/__mesh__/control
 conflicts with 'GET /api/shape/:id' from ws://a/__mesh__/control — load balancing
-across teapots is not implemented yet, so green-tea will not choose one for you.
+across teapots is not implemented yet, so Green Tea will not choose one for you.
 ```
 
 This is a hard error rather than a silent pick because there is no load balancing to fall back on: choosing one would be an arbitrary answer you could come to depend on. Step tokens are unique for the same reason.
 
 Different shapes can still collide. Suppose one teapot exports `/u/:id(\d+)` and another exports `/u/:n(\d{1,3})`. Both accept `0`, so boot fails with `mesh: ambiguous remote route …: both match '0' (GET /u/0)`. A plain param next to a constraint that accepts every segment fails as unreachable. These are the [overlapping-constraint rules](/docs/guides/routing/#overlapping-constraints-fail-at-boot) local routes follow.
 
-**Local routes win.** If you declare a route locally *and* import the same effective method/shape from a teapot, yours takes precedence — that is how you override a teapot — and green-tea warns so a shadowed export doesn't look like a broken one:
+**Local routes win.** If you declare a route locally *and* import the same effective method/shape from a teapot, yours takes precedence — that is how you override a teapot — and Green Tea warns so a shadowed export doesn't look like a broken one:
 
 ```
 [green-tea] mesh: route 'GET /api/svc/ping' is exported by teapot ws://a/… but also
@@ -344,7 +344,7 @@ The RPC envelope carries the caller's `requestId` and `traceId`, and the teapot 
 
 The envelope also carries `url`, so a proxied handler sees the path its caller asked for.
 
-Both are **optional on the wire**, which is why the protocol version did not move for them: a teapot running an older green-tea ignores what it does not recognise and keeps answering. You lose the correlation of that hop and nothing else.
+Both are **optional on the wire**, which is why the protocol version did not move for them: a teapot running an older version of Green Tea ignores what it does not recognise and keeps answering. You lose the correlation of that hop and nothing else.
 
 ## Who is calling: per-teacup identity
 

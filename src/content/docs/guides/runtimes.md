@@ -1,6 +1,6 @@
 ---
-title: Runtimes (Node, Deno, Bun, edge)
-description: "Run Green Tea anywhere with app.fetch — the Web-Standards handler."
+title: Run an API on Node, Deno, Bun, or Workers
+description: "Run a Green Tea API on Node, Deno, Bun, or Cloudflare Workers. Choose an entry point and check which features and startup behavior each runtime supports."
 ---
 
 Green Tea exposes a Web-Standards handler, `app.fetch(request): Promise<Response>`, so the

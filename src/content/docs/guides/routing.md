@@ -1,6 +1,6 @@
 ---
-title: Routing
-description: "Route constraints, specificity, HEAD and OPTIONS semantics, and path validation."
+title: Define typed routes with decorators
+description: "Define typed routes with TypeScript decorators, constrain path parameters, and learn how Green Tea matches routes and handles HEAD and OPTIONS."
 ---
 
 Routes are declared with method decorators on a `@Route`-prefixed controller. Patterns are matched **by segment**.
@@ -126,13 +126,13 @@ The query string is everything after the **first** `?`, up to a `#` if there is 
 
 **`.` and `..` are resolved, not rejected.** `/public/../admin` matches a route declared as `/admin`, exactly as the URL bar and every HTTP client already treat it, and `%2e` counts as a dot — `/public/%2e%2e/admin` resolves the same way, so the encoded spelling cannot reach a route the plain one resolves away from.
 
-Resolving rather than rejecting is not the stricter choice, and it is not green-tea's to make: Deno, Bun and Cloudflare Workers resolve dot segments inside the `Request` constructor, before the framework is handed anything, so the raw path is unrecoverable there. Rejecting would be implementable on Node alone, and the same request would then reach different routes depending on where you deployed. If a path traversal matters to you, it is worth knowing that a proxy or WAF matching on the literal string sees `/public/...` while the app sees `/admin`.
+Resolving rather than rejecting is not the stricter choice, and it is not Green Tea's to make: Deno, Bun and Cloudflare Workers resolve dot segments inside the `Request` constructor, before the framework is handed anything, so the raw path is unrecoverable there. Rejecting would be implementable on Node alone, and the same request would then reach different routes depending on where you deployed. If a path traversal matters to you, it is worth knowing that a proxy or WAF matching on the literal string sees `/public/...` while the app sees `/admin`.
 
 A path that no route matches returns `404`. A path that **does** exist but under a different method returns **`405 Method Not Allowed`** with an `Allow` header listing the methods that do match — not a `404`.
 
 ## Reserved paths
 
-Some paths are answered by green-tea itself, ahead of the route table, on every runtime. A route that claims one fails `createApp`, naming the declaration and the reserved path:
+Some paths are answered by Green Tea itself, ahead of the route table, on every runtime. A route that claims one fails `createApp`, naming the declaration and the reserved path:
 
 | Path | Reserved | What answers it |
 |---|---|---|

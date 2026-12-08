@@ -1,9 +1,9 @@
 ---
-title: Observability
-description: A correlated lifecycle event stream, an injectable logger, and where exporters go.
+title: Log requests and observe lifecycle events
+description: "Subscribe to Green Tea request, stream, and lifecycle events, correlate them with request IDs, and use route patterns to label metrics."
 ---
 
-green-tea does not integrate with an observability vendor. It emits a **correlated event stream** and
+Green Tea does not integrate with an observability vendor. It emits a **correlated event stream** and
 lets you read it. A logger, a metrics exporter and a tracing bridge are three consumers of that one
 stream — not three features, which is why they are one design.
 

@@ -1,13 +1,13 @@
 ---
-title: The matcha CLI
-description: "Scaffold, run, and generate green-tea apps from a single native binary."
+title: Scaffold and run apps with the matcha CLI
+description: "Use the matcha CLI to scaffold and run a Green Tea app, generate routes, providers, and steps, and wire plugins into your project."
 ---
 
-**matcha** scaffolds green-tea projects, runs them in watch mode, and generates pieces already wired into your graph. It is a native binary — installing the CLI needs no JS runtime, and it only reaches for yours when it runs or type-checks your project.
+**matcha** scaffolds Green Tea projects, runs them in watch mode, and generates pieces already wired into your graph. It is a native binary — installing the CLI needs no JS runtime, and it only reaches for yours when it runs or type-checks your project.
 
-That is deliberate: green-tea runs on Node, Deno, Bun, and the edge, so its tool shouldn't be bound to one of them.
+That is deliberate: Green Tea runs on Node, Deno, Bun, and the edge, so its tool shouldn't be bound to one of them.
 
-What it scaffolds is an ordinary green-tea application — nothing here is required to use the
+What it scaffolds is an ordinary Green Tea application — nothing here is required to use the
 framework, and nothing it generates is CLI-specific. If you would rather write the files yourself,
 [Getting started](/docs/getting-started/) builds the same thing by hand.
 

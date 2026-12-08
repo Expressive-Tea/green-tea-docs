@@ -1,5 +1,19 @@
 /* Green Tea. — brand theme for Starlight */
-@import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap');
+@font-face {
+  font-family: 'Zen Maru Gothic';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/zen-maru-gothic-latin-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Zen Maru Gothic';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/zen-maru-gothic-latin-700.woff2') format('woff2');
+}
 
 /* Accent = matcha (dark theme in :root, light overridden below) */
 :root {
@@ -24,9 +38,18 @@ h1, h2, h3 {
 }
 .site-title { font-weight: 700; }
 .site-title img { height: 1.7rem; width: auto; }
+.site-title span::after { content: '.' / ''; color: var(--gt-purple); }
 
 /* Splash hero logo */
 .hero img { max-height: 190px; width: auto; }
+
+/* Splash pages have no mobile sidebar for the social links. */
+@media screen and (max-width: 49.999rem) {
+  :root:not([data-has-sidebar]) header .right-group { display: flex; }
+  :root:not([data-has-sidebar]) header .right-group,
+  :root:not([data-has-sidebar]) header .social-icons { gap: 0.75rem; }
+  :root:not([data-has-sidebar]) header .social-icons::after { display: none; }
+}
 
 /* A little zen: soften the accent link underlines */
 a { text-underline-offset: 0.15em; }

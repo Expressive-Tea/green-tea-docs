@@ -1,9 +1,9 @@
 ---
-title: HTML & views
-description: "The @Html decorator, the built-in template engine, and zero-config static file serving."
+title: Render HTML and serve static files
+description: "Use the @Html decorator to return HTML, serve a file, or render a template. Configure static assets and an optional custom view engine."
 ---
 
-Most of green-tea assumes JSON, but not every route is an API endpoint. `@Html` marks a handler as serving HTML instead of going through the JSON transformer — a string, a file, or a file rendered with data. Add a static directory on top and you've got a small server-rendered site without reaching for a template framework.
+Most of Green Tea assumes JSON, but not every route is an API endpoint. `@Html` marks a handler as serving HTML instead of going through the JSON transformer — a string, a file, or a file rendered with data. Add a static directory on top and you've got a small server-rendered site without reaching for a template framework.
 
 ## `@Html` — three modes
 

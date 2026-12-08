@@ -12,10 +12,16 @@ import starlightLlmsTxt from 'starlight-llms-txt';
  */
 export const documentsCoreVersion = '26.11.0-rc.2';
 
+const site = 'https://green-tea.expressive-tea.io';
+const base = '/docs';
+const socialImage = new URL(`${base}/og.png`, site).href;
+const socialImageAlt = 'Green Tea wordmark and leaf logo beside a dependency graph';
+
 // Docs site for @green-tea/core. Content lives in src/content/docs/**.
 export default defineConfig({
-  site: 'https://green-tea.expressive-tea.io',
-  base: '/docs',
+  site,
+  base,
+  trailingSlash: 'always',
   integrations: [
     starlight({
       // Serves /docs/llms.txt, /docs/llms-full.txt and /docs/llms-small.txt. The scaffolded AGENTS.md
@@ -32,9 +38,14 @@ export default defineConfig({
           ],
         }),
       ],
-      // GoatCounter — same site code as the marketing site, so /docs traffic lands in
-      // the same dashboard and referrer paths stay comparable.
       head: [
+        { tag: 'meta', attrs: { property: 'og:image', content: socialImage } },
+        { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+        { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: socialImageAlt } },
+        { tag: 'meta', attrs: { name: 'twitter:image', content: socialImage } },
+        { tag: 'meta', attrs: { name: 'twitter:image:alt', content: socialImageAlt } },
+        // Use the marketing site's GoatCounter code to keep referrer paths comparable.
         {
           tag: 'script',
           attrs: {
@@ -44,14 +55,18 @@ export default defineConfig({
           },
         },
       ],
-      // Let the content-backed 404.md own /404; otherwise Astro also injects a conflicting route.
-      disable404Route: true,
+      routeMiddleware: './src/route-data.ts',
 
-      title: 'Green Tea.',
+      title: 'Green Tea',
       description: 'A zen, opinionated, type-safe framework — your API is a graph, not a chain.',
       logo: { src: './src/assets/logo.svg', alt: 'Green Tea' },
       favicon: '/favicon.svg',
       customCss: ['./src/styles/brand.css'],
+      social: [
+        { icon: 'external', label: 'Green Tea website', href: `${site}/` },
+        { icon: 'github', label: 'Source on GitHub', href: 'https://github.com/Expressive-Tea/green-tea' },
+        { icon: 'npm', label: '@green-tea/core on npm', href: 'https://www.npmjs.com/package/@green-tea/core' },
+      ],
       tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
       sidebar: [
         {

@@ -1,6 +1,6 @@
 ---
-title: What's new
-description: "What changed in @green-tea/core RC.2 and RC.1, and what it means if you are already using it."
+title: What's new and upgrade notes
+description: "Review the breaking changes in RC.1 and the security fixes in RC.2, and see what to check when upgrading an existing Green Tea app."
 ---
 
 :::note[The API is frozen from RC.1]
@@ -56,7 +56,7 @@ removed: the one renamed type keeps its old name as a deprecated alias.
 #### Node 22 is the minimum
 
 Node 18 and 20 are end-of-life and receive no security patches, so `engines.node` is now `>=22`.
-**Migrate:** upgrade Node before you upgrade green-tea.
+**Migrate:** upgrade Node before you upgrade Green Tea.
 
 #### Response header values are `string | string[]`
 

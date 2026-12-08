@@ -1,11 +1,11 @@
 ---
 title: Streaming & real-time
-description: "SSE, ndjson, and WebSocket duplex from one AsyncIterable primitive."
+description: "Stream server-sent events, newline-delimited JSON, or WebSocket messages with AsyncIterable, and handle reconnection, backpressure, and fan-out."
 ---
 
 Most stacks treat "push data over time" as a bolt-on: Express reaches for a `ws` or SSE library, Fastify for a plugin, NestJS for a separate **WebSocket Gateway** with its own adapter and decorators. That's a second mental model, a second error surface, glued to your HTTP app.
 
-green-tea has one model: an **`AsyncIterable`**. A handler that returns a sequence of values over time *is* a stream — the same shape you'd return from any function. You **declare the mode** with a decorator; the framework handles framing, backpressure, cleanup, and disconnects.
+Green Tea has one model: an **`AsyncIterable`**. A handler that returns a sequence of values over time *is* a stream — the same shape you'd return from any function. You **declare the mode** with a decorator; the framework handles framing, backpressure, cleanup, and disconnects.
 
 ## One primitive, three modes
 
@@ -15,7 +15,7 @@ green-tea has one model: an **`AsyncIterable`**. A handler that returns a sequen
 | `@Ws` | duplex | WebSocket | chat, collaboration — anything two-way |
 | `@Stream` | negotiated | SSE / ndjson / WS, picked from the client's `Accept` / `Upgrade` | one handler, the client chooses |
 
-The primitive never changes — it's always an `AsyncIterable`. What changes is **direction and framing**, and you declare which. That's the difference between each iterable green-tea hands you:
+The primitive never changes — it's always an `AsyncIterable`. What changes is **direction and framing**, and you declare which. That's the difference between each iterable Green Tea hands you:
 
 - **`@Sse`** — you return **one** iterable: the *outbound* stream. Each `yield` becomes an SSE event, or an ndjson line.
 - **`@Ws` (duplex)** — **two** iterables. `@inbound()` gives you the client's *incoming* messages to consume; the one you **return** is the *outbound* stream to the client. `@abort()` hands you an `AbortSignal` for teardown.
@@ -94,9 +94,9 @@ silently shortened is echoed back as `Last-Event-ID` and resumes from the wrong 
 invisible failure the whole mechanism exists to prevent.
 :::
 
-### green-tea does not keep your events
+### Green Tea does not keep your events
 
-There is no buffer, no retention window and no replay. green-tea carries the marker in both
+There is no buffer, no retention window and no replay. Green Tea carries the marker in both
 directions and stores nothing; **what a gap means is your handler's decision**, because only your
 source knows.
 
@@ -258,7 +258,7 @@ Same `@Route`, same handler shape, same `AsyncIterable` — real-time is not a s
 
 ## Transport is declared, not inferred
 
-A route streams **because** it's declared `@Sse`, `@Stream`, or `@Ws` — never because a handler happened to return an `AsyncIterable`. In most frameworks the return type decides the wire format; in green-tea the decorator decides, and the return value is enforced against it:
+A route streams **because** it's declared `@Sse`, `@Stream`, or `@Ws` — never because a handler happened to return an `AsyncIterable`. In most frameworks the return type decides the wire format; in Green Tea the decorator decides, and the return value is enforced against it:
 
 | Declare | Handler must return | Otherwise |
 |---|---|---|

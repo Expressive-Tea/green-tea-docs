@@ -1,9 +1,9 @@
 ---
-title: Decorators
-description: "Full reference for every class, method, and argument decorator."
+title: TypeScript decorator API reference
+description: "Look up Green Tea decorators for wiring modules, providers, and steps, defining HTTP and streaming routes, and injecting handler arguments."
 ---
 
-Every decorator green-tea exports, grouped by where it applies. All require `experimentalDecorators: true` in your `tsconfig` — see [Why legacy decorators](/docs/concepts/the-graph/#why-legacy-decorators).
+Every decorator Green Tea exports, grouped by where it applies. All require `experimentalDecorators: true` in your `tsconfig` — see [Why legacy decorators](/docs/concepts/the-graph/#why-legacy-decorators).
 
 ## Structure
 

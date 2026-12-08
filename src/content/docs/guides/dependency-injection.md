@@ -1,9 +1,9 @@
 ---
 title: Dependency injection
-description: "Providers, steps, and modules, and how values flow through the graph."
+description: "Wire app-scoped providers and request-scoped steps into modules, declare what they need and provide, and clean up resources on shutdown."
 ---
 
-In green-tea the request pipeline is an explicit **dependency graph**. You declare what each
+In Green Tea the request pipeline is an explicit **dependency graph**. You declare what each
 piece needs and produces; the framework computes the order, validates the wiring at boot, and
 runs only the slice a route actually depends on. You never write "put this before that."
 
@@ -186,7 +186,7 @@ class Authenticate {
 }
 ```
 
-This step `provides: 'user'` and `needs: ['db', 'req']` — so green-tea knows the `db` provider
+This step `provides: 'user'` and `needs: ['db', 'req']` — so Green Tea knows the `db` provider
 and the built-in `req` must resolve before it runs, and it topologically sorts accordingly.
 
 ## How `needs` / `provides` build the graph
@@ -252,7 +252,7 @@ Pass modules to `createApp({ modules: [ApiModule] })` to assemble the app.
 ## Boot validation of `@needs`
 
 The payoff of declaring dependencies is that the wiring is checked before a single request is
-served. When you `@needs` a token, green-tea verifies some provider or step actually produces
+served. When you `@needs` a token, Green Tea verifies some provider or step actually produces
 it. If nothing does, **`createApp` throws with a clear error** instead of letting your handler
 receive `undefined`. Boot fails loudly, so you never serve `undefined`.
 
@@ -306,7 +306,7 @@ stops it from quietly resolving to something you happened to call `bus`.
 
 ## Where to go next
 
-- New to green-tea? Start with [Getting started](/docs/getting-started/).
+- New to Green Tea? Start with [Getting started](/docs/getting-started/).
 - The mental model behind all of this: [The graph](/docs/concepts/the-graph/).
 - Everything a handler can inject: [Argument decorators](/docs/guides/arguments/) and the
   [decorator reference](/docs/reference/decorators/).
