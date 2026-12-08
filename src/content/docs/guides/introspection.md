@@ -160,6 +160,47 @@ That window is spent out of the shutdown budget, not added to it. `createApp` th
 `drainDelayMs` plus `teardownTimeoutMs` exceeds `shutdownTimeoutMs` (default 10 s), and on any
 `health` value other than `true`, `false` or `{ drainDelayMs?: number }`.
 
+### Kubernetes deployment
+
+Give Kubernetes time to withdraw the Pod from Service endpoints before it sends `SIGTERM`.
+For an app listening on port `3000`, add these settings under the Deployment's `spec.template.spec`.
+Merge the container settings into your app's existing container entry.
+
+```yaml
+terminationGracePeriodSeconds: 30
+containers:
+  - name: api
+    lifecycle:
+      preStop:
+        exec:
+          command: ["sleep", "5"]
+    readinessProbe:
+      httpGet:
+        path: /__ready__
+        port: 3000
+      periodSeconds: 2
+      failureThreshold: 1
+```
+
+The exec hook requires `sleep` in the container image. Kubernetes 1.30+ enables the native sleep
+action by default. To use it, replace `exec` with `sleep: { seconds: 5 }` under `preStop`.
+[Kubernetes lifecycle hooks](https://kubernetes.io/docs/concepts/containers/container-lifecycle-hooks/)
+
+```typescript
+createApp({
+  modules: [ApiModule],
+  handleSignals: true,
+  health: { drainDelayMs: 5_000 },
+  shutdownTimeoutMs: 15_000,
+});
+```
+
+With `handleSignals: true`, `SIGTERM` triggers `close()`. During the first five seconds of that
+shutdown, `health.drainDelayMs` keeps the listener open with readiness answering `503`. Keep
+`terminationGracePeriodSeconds` above the sum of the hook and app shutdown budgets. Here the hook
+uses 5 seconds and the app budget is 15 seconds, including the drain delay.
+[Kubernetes Pod termination](https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/)
+
 ## Related
 
 - [The graph](/docs/concepts/the-graph/) — why the pipeline is a graph at all.

@@ -64,6 +64,7 @@ export default defineConfig({
             // which it did, sitting at beta.1 through the beta.2 deploy.
             { label: "What's new", slug: 'whats-new' },
             { label: 'API stability', slug: 'stability' },
+            { label: 'Roadmap', slug: 'roadmap' },
           ],
         },
         {
