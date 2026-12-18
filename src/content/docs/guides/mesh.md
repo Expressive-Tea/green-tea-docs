@@ -454,6 +454,32 @@ The channel is authenticated, but an unauthenticated peer still gets to send byt
 The shared secret is sent verbatim in the `hello` frame. Over `ws://` that puts it in front of anyone on the path, so **use `wss://`**. `createApp` refuses a `ws://` teapot that is not on loopback (`localhost`, `127.0.0.0/8`, `[::1]`), before anything connects. A private network that already encrypts the link, such as a service mesh doing mutual TLS, is a real deployment the framework cannot tell apart from an exposed one, so it can opt in with `mesh: { allowInsecure: true }`; each such teapot is still logged as a warning.
 :::
 
+## Status page
+
+`mesh: { status: true }` serves `GET /__mesh__/status`, the mesh's counterpart of [`/__graph__`](/docs/guides/introspection/#the-dev-endpoint). A browser gets HTML; `Accept: application/json` gets JSON.
+
+- **On a teacup**, each teapot entry with its balance strategy and members, and for each member whether its link is up, its calls in flight, and the p50/p99 of its last 256 answered calls. Then the steps and routes the entry exports, and the tokens served [degraded](#when-a-teapot-is-not-there-yet).
+- **On a teapot**, the teacups connected to it, counted by [identity](#who-is-calling-per-teacup-identity); `shared` is the one-secret form.
+
+```json
+{
+  "teapots": [{
+    "name": "billing", "balance": "round-robin",
+    "members": [
+      { "url": "wss://billing-1:4000/__mesh__/control", "up": true, "inflight": 2, "p50": 3.1, "p99": 12.4 },
+      { "url": "wss://billing-2:4000/__mesh__/control", "up": false, "inflight": 0 }
+    ],
+    "steps": ["invoice"], "routes": ["GET /api/billing/:id"]
+  }],
+  "degraded": [],
+  "teacups": {}
+}
+```
+
+With `devGraph` on as well, `/__graph__` draws each teapot's remote steps in their own colour, with a legend chip per teapot, and a token served degraded in grey.
+
+Like `devGraph`, it shows the mesh's topology unauthenticated: a development tool, off in production. In production, collect the `mesh:*` [lifecycle events](/docs/guides/observability/) instead. The page listens to them only while it is on, so an app without it does no extra work per call.
+
 ## Failure matrix
 
 What a caller and an operator see for each failure. Every row runs on Node, Deno and Bun in core's test suite (`test/fixtures/mesh-failures.ts`), so the three runtimes answer the same way.
