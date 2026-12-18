@@ -19,11 +19,11 @@ description: "What Green Tea has shipped and what's planned for core, mesh, and 
 ## Next
 
 - **First stable core release.** See the [API stability policy](/docs/stability/).
-- **Mesh.** Planned work includes streaming frames and cancellation, teapot pools with discovery,
-  load balancing and failover, teacup support on the edge, and more mesh observability. Mesh remains
-  experimental and these plans may change.
+- **Mesh.** Planned work includes teacup support on the edge and more mesh observability. Mesh
+  remains experimental and these plans may change.
 - **Official plugins.** Continue developing the official plugin collection.
 
 Unreleased mesh work on `develop` includes per-teacup identity and secret rotation, mutual TLS,
-peer and RPC latency events, per-peer concurrency limits, parallel connections at boot, and degraded
-remote steps that recover when their teapot connects.
+peer and RPC latency events, per-peer concurrency limits, parallel connections at boot, degraded
+remote steps that recover when their teapot connects, cancellation and streaming across the hop,
+and teapot pools with DNS discovery, load balancing, a retry for reads and `reconcile`.

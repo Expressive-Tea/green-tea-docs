@@ -4,7 +4,7 @@ description: "Use the experimental Green Tea Mesh to export steps and routes fro
 ---
 
 :::caution[Alpha]
-Mesh is **alpha** — its API and wire protocol may change between releases, and discovery, load-balancing, and failover are not built. It is gated behind an explicit opt-in: `createApp({ mesh, experimental: true })`, and `createApp` **throws** if you configure `mesh` without `experimental: true`. **Don't ship mesh to production yet.**
+Mesh is **alpha** — its API and wire protocol may change between releases, and it is not hardened for production yet. It is gated behind an explicit opt-in: `createApp({ mesh, experimental: true })`, and `createApp` **throws** if you configure `mesh` without `experimental: true`. **Don't ship mesh to production yet.**
 
 The mesh exports (`connectLink`, `createMeshControl`, `Manifest`, `MeshConfig` and the rest) are marked `@experimental` and sit outside the API freeze, so they may change in any release. A mesh change stays inside mesh: it never alters the stable API around it. See [API stability](/docs/stability/#mesh-is-alpha-and-outside-the-promise).
 :::
@@ -208,23 +208,27 @@ failed as `db.query is not a function` somewhere else entirely. If you have a te
 something with behaviour, it has never worked — it has been failing at the call site.
 :::
 
-## Buffered routes only
+## Streaming routes and cancellation
 
-Mesh proxies **buffered** endpoints. `@Sse`, `@Stream` and `@Ws` routes are not exportable: a remote route is registered as `transport: 'buffer'`, and a handler that returns an `AsyncIterable` over a mesh call fails with `cannot proxy a streaming route`. Streams are a live socket between client and server; there is no meaningful way to relay one through an RPC hop today.
+Exported routes can stream. An `@Sse` or `@Stream` route on the teapot streams through the teacup's own encoders on Node, Deno and Bun, one chunk per read, so a slow client slows the teapot instead of filling a buffer. A client that disconnects cancels the teapot's iterator, and a teapot that goes away mid-stream ends the stream with an error. `@Ws` routes are not exportable.
+
+Calls are cancelled across the hop, too. When a call times out or its client disconnects, the teacup sends `cancel`, and the exported step or route gets the signal through `ctx.abort` or `@abort()`, so it can stop work nobody will read. The teapot records it as `mesh:rpc:error` with status 499, and the call keeps its in-flight slot until the work settles. A timeout still answers 504.
 
 `HEAD` on a remote `GET` route works like a local one: the teacup forwards it as a `GET` and drops the body, so the client gets the `GET`'s status and headers. An explicit remote `HEAD` route still takes precedence.
 
 ## One teapot per route
 
-A route must be exported by exactly **one** teapot. If two export the same method and effective match shape — including patterns that differ only by parameter name, such as `/:id` and `/:name` — boot **fails**, naming both patterns and both teapots:
+A route must be exported by exactly **one** teapot entry. If two entries export the same method and effective match shape — including patterns that differ only by parameter name, such as `/:id` and `/:name` — boot **fails**, naming both patterns and both teapots:
 
 ```
 mesh: ambiguous remote route 'GET /api/shape/:name' from ws://b/__mesh__/control
-conflicts with 'GET /api/shape/:id' from ws://a/__mesh__/control — load balancing
-across teapots is not implemented yet, so Green Tea will not choose one for you.
+conflicts with 'GET /api/shape/:id' from ws://a/__mesh__/control — two teapot entries
+export it, and green-tea will not choose between them. If they are copies of one teapot,
+list their urls under one entry to balance calls across them; otherwise export it from a
+single teapot.
 ```
 
-This is a hard error rather than a silent pick because there is no load balancing to fall back on: choosing one would be an arbitrary answer you could come to depend on. Step tokens are unique for the same reason.
+Two entries are two different teapots as far as Green Tea knows, so picking one would be an arbitrary answer you could come to depend on. Copies of one teapot go in one entry, as a [pool](#pools). Step tokens are unique for the same reason.
 
 Different shapes can still collide. Suppose one teapot exports `/u/:id(\d+)` and another exports `/u/:n(\d{1,3})`. Both accept `0`, so boot fails with `mesh: ambiguous remote route …: both match '0' (GET /u/0)`. A plain param next to a constraint that accepts every segment fails as unreachable. These are the [overlapping-constraint rules](/docs/guides/routing/#overlapping-constraints-fail-at-boot) local routes follow.
 
@@ -273,7 +277,7 @@ While a link is down its RPCs answer **503 immediately**, with `retry-after` set
 
 **A link that gives up has its routes removed.** That is a link dropped with `reconnect: false`, or one the teapot refuses permanently (a wrong secret, a protocol mismatch) while it is reconnecting. Its routes then answer **404** and leave `Allow`, because no 503 can promise that waiting helps. A refused reconnect used to retry forever; it now stops, with a warning that names the teapot.
 
-**Reconnection is not failover.** It returns to the *same* teapot. Switching to a different one exporting the same thing needs load balancing, which is not built.
+**Reconnection is not failover.** It returns to the *same* teapot. To keep serving while one copy is down, run several copies as a [pool](#pools).
 
 ### A returning manifest that no longer backs the graph
 
@@ -299,10 +303,11 @@ At boot either one still fails the boot. Every change to a teapot's routes emits
 This is a named policy rather than implicit behaviour:
 
 ```typescript
-mesh: { teapots: [...], onManifestChange: 'refuse' }   // the default, and the only one today
+mesh: { teapots: [...], onManifestChange: 'refuse' }      // the default
+mesh: { teapots: [...], onManifestChange: 'reconcile' }   // for rolling deploys of a pool
 ```
 
-A future release may add `'reconcile'`, which rebuilds the graph instead of refusing. Naming the policy now means that arrives as an addition rather than as a change to what the default means — which matters when the two ends are separate processes on separate deploy cadences.
+`'reconcile'` takes a manifest as it comes, which is what a rolling deploy of a [pool](#pools) needs: members may export different steps and routes, at boot and after it, and a returning teapot is taken with the manifest it now has. Each call goes only to members that export what it calls, so a route one member added never reaches a member that would 404. A step no member exports answers 503 until one does. The graph still stays as boot built it, so a step that appears only after boot is not added.
 
 ## When a teapot is not there yet
 
@@ -337,6 +342,28 @@ With every teapot connected at boot an unknown token still **fails the boot**, s
 **A refusal is not retried.** A wrong secret or a protocol-version mismatch is the teapot's decision and will be the same decision in thirty seconds, so it fails at once rather than spending the whole budget to reach an identical error. The same refusal while a link is reconnecting ends the link, as [above](#reconnecting). The two are told apart by whether the socket ever opened: a peer that accepted the connection and then hung up rejected you on purpose, while one that never accepted it may simply not be listening yet.
 
 Every retry is logged *and* emitted as `mesh:boot:retry`, so a slow boot is visible to whatever collects [lifecycle events](/docs/guides/observability/) and not only to whoever happens to be watching a terminal. It is kept separate from `mesh:disconnect`, which means a link that was up and went away — this one never came up.
+
+## Pools
+
+Several copies of one teapot go in one entry, as a pool. The teacup treats them as one teapot and spreads calls across them:
+
+```typescript
+mesh: {
+  teapots: [
+    // a fixed list
+    { name: 'billing', urls: ['wss://billing-1:4000/__mesh__/control', 'wss://billing-2:4000/__mesh__/control'], secret },
+    // or one member per address in DNS, such as a Kubernetes headless service
+    { discover: 'wss://billing.ns.svc:4000/__mesh__/control', balance: 'least-inflight', secret },
+  ],
+}
+```
+
+- Each call goes to the next connected member, **round robin**. `balance: 'least-inflight'` sends it to the member with the fewest calls waiting instead, which suits long, uneven calls.
+- A member that is down is **skipped**. Only when every member is down does a call answer 503 with `retry-after`. A member absent at boot joins once it connects.
+- A **GET or HEAD route** cut off by its member dropping is retried once on another member. Steps and writes are never retried, because they may already have run.
+- Members must export the same steps and routes, or the boot fails, unless `onManifestChange: 'reconcile'` (see [above](#a-returning-manifest-that-no-longer-backs-the-graph)).
+- `discover` resolves its host to one member per A/AAAA address, with the url's scheme, port and path, and resolves it again every `discoveryIntervalMs` (30 s by default): new addresses join and missing ones leave. A failed lookup keeps the members the pool already has, and a name that does not resolve at boot starts like an absent teapot. With `tls`, the certificate is checked against the host the url names.
+- `name` labels the pool in logs and `mesh:*` events, and defaults to the first url (or the `discover` url). Every member shares `secret` and `tls`. A plain `url` is a pool of one.
 
 ## A request keeps its identity across the hop
 
@@ -427,12 +454,31 @@ The channel is authenticated, but an unauthenticated peer still gets to send byt
 The shared secret is sent verbatim in the `hello` frame. Over `ws://` that puts it in front of anyone on the path, so **use `wss://`**. `createApp` refuses a `ws://` teapot that is not on loopback (`localhost`, `127.0.0.0/8`, `[::1]`), before anything connects. A private network that already encrypts the link, such as a service mesh doing mutual TLS, is a real deployment the framework cannot tell apart from an exposed one, so it can opt in with `mesh: { allowInsecure: true }`; each such teapot is still logged as a warning.
 :::
 
+## Failure matrix
+
+What a caller and an operator see for each failure. Every row runs on Node, Deno and Bun in core's test suite (`test/fixtures/mesh-failures.ts`), so the three runtimes answer the same way.
+
+| Failure | Status | `retry-after` | Event | Log |
+| --- | --- | --- | --- | --- |
+| Teapot absent at boot: a route it would export | 404 | no | `mesh:boot:retry` | warn: `unreachable after N attempt(s)` |
+| Teapot absent at boot: a token a local node needs | 503 | yes | `mesh:degraded` | warn naming the token |
+| Teapot refuses the teacup (wrong secret) | boot fails | — | — | the refusal |
+| Link drops, reconnecting | 503 | yes | `mesh:disconnect` | — |
+| Link gives up (`reconnect: false`): a route it exported | 404 | no | `mesh:routes` | — |
+| Teapot does not answer within `timeoutMs` | 504 | no | `mesh:rpc:error` | — |
+| Teapot answers with an error | what it answered | no | — | — |
+| Over the teapot's `maxInflightPerPeer` | 503 | yes | `mesh:rpc:error` | — |
+| One pool member down | 200, from another member | no | `mesh:disconnect` | — |
+| Every pool member down | 503 | yes | `mesh:disconnect` | — |
+
+Events are [lifecycle events](/docs/guides/observability/). A row is added here when its failure gets a test on all three runtimes.
+
 ## Protocol version
 
 Peers are separate processes on separate deploy cadences, so the wire is versioned: `MESH_PROTOCOL_VERSION` travels in the `hello` and `manifest` frames, and a mismatch is refused on both sides with both versions named. A teapot checks the version **before** the secret — a skewed peer is not an authentication failure, and reporting it as one would send you hunting the wrong bug.
 
 **The version is a compatibility boundary, not a changelog.** It moves only when a peer on the old version would *misparse a frame or misbehave silently* — a field removed, renamed or retyped, a new **required** field, or a new frame type that expects an answer the old peer cannot decode. Adding an **optional** field is none of those, so it does not move the number: `decode` validates only what a frame type requires and passes extras through. Bumping per change would make the number mean "work happened" rather than "we are incompatible", which is the one thing it exists to say.
 
-:::note[Skeleton limitations (by design)]
-No discovery, load-balancing, or failover yet. A teapot that is down when a teacup *boots* is started without — its routes 404 until it connects, and its steps are never added. A returning manifest missing a step is refused rather than reconciled, and extra steps in it are not spliced into the running graph; its routes replace the old ones.
+:::note[Limitations]
+A teapot that is down when a teacup *boots* is started without: its routes 404 until it connects, and its steps are never added. The graph stays as boot built it under either `onManifestChange` policy. Mesh does not run on the edge yet.
 :::
