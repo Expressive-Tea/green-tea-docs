@@ -1,6 +1,6 @@
 ---
 title: What's new and upgrade notes
-description: "Review the breaking changes in RC.1 and the security fixes in RC.2, and see what to check when upgrading an existing Green Tea app."
+description: "Review the breaking changes in RC.1, the security fixes in RC.2 and the fixes and mesh work in RC.3, and see what to check when upgrading an existing Green Tea app."
 ---
 
 :::note[The API is frozen from RC.1]
@@ -8,6 +8,26 @@ RC.1 is the first release candidate. From here to the first stable release, rele
 only: nothing public is added, removed, renamed or narrowed. [API stability](/docs/stability/) has
 the full policy, including how deprecations work after stable.
 :::
+
+## RC.3: fixes, a faster step runner, and mesh
+
+RC.3 changes no stable API, and the freeze holds. **Upgrade:** `npm i @green-tea/core@26.11.0-rc.3`,
+or `jsr:@green-tea/core@26.11.0-rc.3`. The
+[changelog](https://github.com/Expressive-Tea/green-tea/blob/main/CHANGELOG.md) has every change.
+
+| What changed | Who it affects | What to do |
+|---|---|---|
+| A multipart `boundary` that is quoted and holds a separator (`:`, a space) is accepted; it answered `400` | clients that send such a boundary | nothing |
+| `serveBun` opens every SSE and NDJSON stream with one blank line, so the response head arrives before the first event | Bun apps with streams that wait before their first event | nothing: the blank line is a no-op in both framings. [Streaming](/docs/guides/streaming/) |
+| A step that returns its object directly no longer costs a microtask | every app with steps | nothing: the order steps run in and how a throwing step fails are unchanged |
+
+**Mesh** (`@experimental`, outside the freeze) gains per-teacup identity and secret rotation
+(`secrets`), mutual TLS on the teacup's link, `mesh:rpc` latency events, a per-peer cap on
+concurrent calls (`maxInflightPerPeer`), cancellation and streaming across the hop, teapot pools
+with DNS discovery, `least-inflight`, a retry for reads and `onManifestChange: 'reconcile'`, and a
+dev status page. Teapots now connect in parallel at boot, and a token whose teapot is absent at boot
+answers `503` until it connects instead of failing the boot. Peers must run the same core version.
+The [mesh guide](/docs/guides/mesh/) covers each of them.
 
 ## RC.2: security fixes
 
