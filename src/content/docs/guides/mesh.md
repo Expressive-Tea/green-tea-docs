@@ -154,8 +154,10 @@ Now stop billing. The shop keeps running, and everything that needs billing answ
 
 ```typescript
 await app.ready();       // connects the teapots; a no-op on a non-mesh app
-app.graph();             // now includes the remote steps and routes
+app.graph();             // now includes the remote steps
 ```
+
+A teapot's steps appear in the teacup's graph, wired to the local routes that need them. The routes a teapot *serves* do not: the teacup forwards them, but `graph()`, `explain()` and `inspect()` describe only the routes it plans itself, so a remote route is in the teapot's own graph rather than this one.
 
 Write those two lines and your code works against either kind of app without knowing which it got. `ready()` deliberately does **not** boot providers — resolving the graph and being ready to serve are different things, and drawing a diagram should not open your database connections. Serving (`fetch`/`upgrade`/`listen`) boots them too and shares the same memoized step, so calling both never resolves the graph twice.
 
@@ -476,7 +478,11 @@ The shared secret is sent verbatim in the `hello` frame. Over `ws://` that puts 
 }
 ```
 
+![The /__mesh__/status page of a teacup with three teapots: accounts, a billing pool of two members, and a shipping teapot that is down, with shipment served degraded](../../../assets/guides/mesh-status.png)
+
 With `devGraph` on as well, `/__graph__` draws each teapot's remote steps in their own colour, with a legend chip per teapot, and a token served degraded in grey.
+
+![The /__graph__ view of the same teacup: user from teapot accounts in orange, invoice and tax from teapot billing in pink, the local step order in purple, and shipment dashed grey because its teapot is down](../../../assets/guides/mesh-graph.png)
 
 Like `devGraph`, it shows the mesh's topology unauthenticated: a development tool, off in production. In production, collect the `mesh:*` [lifecycle events](/docs/guides/observability/) instead. The page listens to them only while it is on, so an app without it does no extra work per call.
 

@@ -133,7 +133,8 @@ them live in [Observability](/docs/guides/observability/). The short version:
 - `request:step:*` — a step entering/exiting/failing, with its own `durationMs`
 - `boot:provider:*` — provider lifecycle during boot
 - `stream:open | stream:close | stream:error` — SSE/WS stream lifecycle
-- `mesh:connect | mesh:disconnect | mesh:rpc:error` — mesh link and RPC activity
+- `mesh:connect | mesh:disconnect | mesh:rpc | mesh:rpc:error` — mesh link and RPC activity
+- `mesh:degraded | mesh:restored` — a token served 503 because its teapot is absent, and served again
 - `mesh:boot:retry` — a teapot did not answer during boot and the teacup is trying again
 - `mesh:routes` — a teacup's remote routes changed, with `{ url, added, removed }`
 - `plugin:mounted` — a plugin finished mounting
