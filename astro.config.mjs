@@ -104,6 +104,7 @@ export default defineConfig({
             { label: 'Caching & compression', slug: 'guides/caching-and-compression' },
             { label: 'Transport security', slug: 'guides/security' },
             { label: 'Plugins', slug: 'guides/plugins' },
+            { label: 'Official packages', slug: 'guides/official-packages' },
             { label: 'Circuit breakers', slug: 'guides/circuit-breaker' },
             { label: 'Observability', slug: 'guides/observability' },
             { label: 'Graph introspection', slug: 'guides/introspection' },

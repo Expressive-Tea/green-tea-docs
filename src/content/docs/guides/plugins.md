@@ -153,13 +153,10 @@ registers it in `createApp({ plugins })`. With `--package` it writes a package o
 JSR by default, and `--registry both` adds an ESM-only npm build. See the
 [CLI guide](/docs/guides/cli/#generate--matcha-create).
 
-Three official plugins are published so far, and each has a page on the
-[plugin listing](https://green-tea.expressive-tea.io/plugins/) with its README, its versions and
-the runtimes it supports:
-
-- [`@green-tea/jwt`](https://green-tea.expressive-tea.io/plugins/jwt/)
-- [`@green-tea/metrics`](https://green-tea.expressive-tea.io/plugins/metrics/)
-- [`@green-tea/rate-limit`](https://green-tea.expressive-tea.io/plugins/rate-limit/)
+The official catalogue has plugins, providers and steps, and each package has a page on the
+[package listing](https://green-tea.expressive-tea.io/plugins/) with its README, its versions and
+the runtimes it supports. [Official packages](/docs/guides/official-packages/) lists them and shows
+how the three kinds fit together.
 
 Listing yours takes one yaml file in a pull request. The listing's
 [CONTRIBUTING](https://github.com/Expressive-Tea/green-tea-marketplace/blob/main/CONTRIBUTING.md)

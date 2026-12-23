@@ -16,7 +16,7 @@ description: "What Green Tea has shipped and what's planned for core, mesh, and 
   latency events, per-peer concurrency limits, degraded steps while a teapot is away, cancellation
   and streaming across the hop, and teapot pools with DNS discovery, load balancing and
   `reconcile`. [Mesh guide](/docs/guides/mesh/)
-- The official plugin collection includes JWT, rate limiting, and metrics.
+- The official catalogue has plugins (JWT, rate limiting, metrics, OpenTelemetry), providers (env, TypeORM) and a step (idempotency).
   [Available plugins](/docs/guides/plugins/#write-one-publish-one)
 
 ## Next
