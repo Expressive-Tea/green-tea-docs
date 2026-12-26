@@ -1,13 +1,33 @@
 ---
 title: What's new and upgrade notes
-description: "Review the breaking changes in RC.1, the security fixes in RC.2 and the fixes and mesh work in RC.3, and see what to check when upgrading an existing Green Tea app."
+description: "Review the breaking changes in RC.1, the security fixes in RC.2, the mesh work in RC.3 and the parallel steps in RC.4, and see what to check when upgrading an existing Green Tea app."
 ---
 
 :::note[The API is frozen from RC.1]
 RC.1 is the first release candidate. From here to the first stable release, releases are fixes
-only: nothing public is added, removed, renamed or narrowed. [API stability](/docs/stability/) has
+only: nothing public is added, removed, renamed or narrowed. RC.4 is the one exception, reopened on
+purpose. [API stability](/docs/stability/) has
 the full policy, including how deprecations work after stable.
 :::
+
+## RC.4: steps that do not need each other overlap
+
+RC.4 [reopens the freeze on purpose](https://green-tea.expressive-tea.io/blog/why-rc-4-reopened-the-freeze/) for one change, which is listed under `### Breaking` in the
+[changelog](https://github.com/Expressive-Tea/green-tea/blob/main/CHANGELOG.md).
+**Upgrade:** `npm i @green-tea/core@26.11.0-rc.4`, or `jsr:@green-tea/core@26.11.0-rc.4`.
+
+A step now starts as soon as the steps in its `needs` are done. Three independent 5 ms calls take
+about 5 ms, not 15. Before, steps ran one by one in the order of `steps: [...]`.
+
+| What changed | Who it affects | What to do |
+|---|---|---|
+| Steps that do not need each other run at the same time | apps that list an auth step first and rely on it to stop the others | mark it [`guard: true`](/docs/guides/dependency-injection/#guards-run-first), or add its token to the `needs` of the steps it protects |
+| A step that can overlap another adds only the keys it `provides` | steps that return extra keys | provide the key, or return it inside the token you provide |
+| A step may run before a key it reads but does not list in `needs` exists | steps that read undeclared keys | list the key in `needs` |
+
+**Mesh** (`@experimental`) is now beta. Calls past `maxInflightPerPeer` wait for a slot instead of
+answering `503` at once: [limits](/docs/guides/mesh/). A multipart `boundary` with characters
+RFC 2046 does not allow, or over 70 characters, answers `400`.
 
 ## RC.3: fixes, a faster step runner, and mesh
 

@@ -51,11 +51,12 @@ the value carried.
 
 ### `@Step(options)`
 
-A request-scope transform that merges keys into the context. Same options as `@Provider`, plus one:
+A request-scope transform that merges keys into the context. Same options as `@Provider`, plus two:
 
 | Option | Type | Default | Meaning |
 |---|---|---|---|
 | `export` | `boolean` | `false` | expose over the mesh control channel; the step runs on the teapot per request ([mesh](/docs/guides/mesh/)) |
+| `guard` | `boolean` | `false` | the step may reject the request, so it runs before the steps it does not need ([guards](/docs/guides/dependency-injection/#guards-run-first)) |
 
 ### `@Transformer(fn)`
 

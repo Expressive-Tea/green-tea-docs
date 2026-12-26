@@ -34,7 +34,8 @@ Up to 26.9.0-beta.2, `@green-tea/core` ran on Node 18 and 20. Both are end-of-li
 Node 22 is the minimum. If you deploy on Node 18 or 20, upgrade Node before you upgrade Green Tea.
 :::
 
-From RC.1 the public API is frozen: releases up to the first stable one are fixes only. See
+From RC.1 the public API is frozen: releases up to the first stable one are fixes only, with one
+exception, [RC.4](/docs/whats-new/). See
 [API stability](/docs/stability/) for what that covers and how deprecations work after stable.
 
 Green Tea uses **legacy** TypeScript decorators. Enable them in your `tsconfig.json`:

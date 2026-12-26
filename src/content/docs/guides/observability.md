@@ -39,7 +39,7 @@ implements no propagation spec — W3C Trace Context belongs to the exporter tha
 **The identity survives a mesh hop.** A request resolved from a remote teapot carries its
 `requestId` and `traceId` across the wire, and the teapot adopts them rather than opening its own —
 so the far side's events join the same trace instead of starting a second investigation. See
-[Mesh](/docs/guides/mesh/), which is still alpha.
+[Mesh](/docs/guides/mesh/), which is still beta.
 
 ### `route` is the pattern, always
 

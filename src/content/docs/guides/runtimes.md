@@ -76,7 +76,7 @@ and edge runs against real workerd (Miniflare).
 **All four runtimes now have full WebSocket support:** Node via `app.listen()`, Deno and Bun via
 `serveDeno` / `serveBun`, and Cloudflare Workers / edge via `edgeHandler` (see below) — same graph,
 same `@Ws` handlers, same rooms/channels everywhere. `app.listen()`, TLS and per-request timeouts
-remain Node-only; on Deno/Bun/edge you get `app.fetch` + the runtime's adapter. **Mesh (alpha)
+remain Node-only; on Deno/Bun/edge you get `app.fetch` + the runtime's adapter. **Mesh (beta)
 runs on Node, Deno and Bun** — teapot and teacup, in any combination — but not on edge.
 
 Same API is not the same behaviour in every detail. The differences this page covers:

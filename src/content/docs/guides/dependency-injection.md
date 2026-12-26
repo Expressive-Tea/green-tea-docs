@@ -228,12 +228,42 @@ Two things worth knowing:
   were already in flight. Whatever they opened is registered for teardown before the boot is
   aborted, so it can still be closed.
 
+### Independent steps run together
+
+Steps follow the same rule on each request, over HTTP, WebSocket and [mesh](/docs/guides/mesh/): a
+step starts as soon as the steps in its `needs` are done. Three steps that each wait 5 ms for
+something different cost the request about 5 ms.
+
+The order of `steps: [...]` therefore promises nothing between steps that do not need each other:
+
+- **Declare every key you read.** A step that reads `ctx.user` without `needs: ['user']` may run
+  before `user` exists.
+- **Return only what you provide.** A step that can overlap another adds only the tokens in its
+  `provides`; other keys it returns are dropped.
+- **A failure does not cancel the steps already running.** The request answers with the first error,
+  and the other results are dropped.
+
+### Guards run first
+
+A step that may reject the request is marked `guard: true`:
+
+```typescript
+@Step({ provides: 'user', needs: ['db', 'req'], guard: true })
+class Authenticate { /* throws Unauthorized */ }
+```
+
+On every route that runs it, no other step starts until it passes, except the steps the guard itself
+needs. Several guards run one at a time. The order of `steps: [...]` does not matter.
+
+`guard` changes when a step runs, not whether it runs: the route still has to need its token.
+
 :::caution[Per-route execution]
 A route that doesn't `@needs('user')` does **not** run the `Authenticate` step. A cross-cutting
 *enforcement* step (e.g. auth that throws `401`) only protects routes that actually `@needs`
 its token. To run something on **every** route regardless of needs (logging, audit, a global
 guard), add it as a **plugin step** via `scope.add({ ..., provides: [] })` — steps that produce
-nothing run unconditionally. Don't rely on a token-providing step to guard routes that don't
+nothing run unconditionally. Add `guard: true` if it may reject the request, so it runs before the
+other steps. Don't rely on a token-providing step to guard routes that don't
 declare it.
 :::
 

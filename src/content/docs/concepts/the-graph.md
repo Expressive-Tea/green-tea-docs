@@ -15,7 +15,7 @@ Every node declares its inputs and outputs:
 - A **step** reads the request context and merges new keys into it (authentication producing `user`, say) — runs per request.
 - A **handler** (a route method) declares, through its argument decorators, exactly which keys it depends on.
 
-Green Tea builds a directed graph from these declarations and **topologically sorts** it. You never write "put this before that" — order is derived from `needs`/`provides`.
+Green Tea builds a directed graph from these declarations and **topologically sorts** it. You never write "put this before that" — order is derived from `needs`/`provides`. Steps that do not need each other [run at the same time](/docs/guides/dependency-injection/#independent-steps-run-together).
 
 ```typescript
 @Step({ provides: 'user', needs: ['db', 'req'] })   // user depends on db and req

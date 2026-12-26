@@ -10,7 +10,7 @@ import starlightLlmsTxt from 'starlight-llms-txt';
  * not. It is shown on every page because a reader arriving from a search result has no other way
  * to tell whether what they are reading matches what they installed.
  */
-export const documentsCoreVersion = '26.11.0-rc.3';
+export const documentsCoreVersion = '26.11.0-rc.4';
 
 const site = 'https://green-tea.expressive-tea.io';
 const base = '/docs';
@@ -112,7 +112,7 @@ export default defineConfig({
             { label: 'Runtimes', slug: 'guides/runtimes' },
             { label: 'Testing', slug: 'guides/testing' },
             { label: 'AI coding agents', slug: 'guides/ai-agents' },
-            { label: 'Mesh (alpha)', slug: 'guides/mesh', badge: { text: 'alpha', variant: 'caution' } },
+            { label: 'Mesh (beta)', slug: 'guides/mesh', badge: { text: 'beta', variant: 'caution' } },
           ],
         },
         {
