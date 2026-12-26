@@ -3,10 +3,10 @@ title: Run steps and routes across processes with Mesh
 description: "Use the experimental Green Tea Mesh to export steps and routes from one process and use them from another over an authenticated WebSocket link."
 ---
 
-:::caution[Alpha]
-Mesh is **alpha** — its API and wire protocol may change between releases, and it is not hardened for production yet. It is gated behind an explicit opt-in: `createApp({ mesh, experimental: true })`, and `createApp` **throws** if you configure `mesh` without `experimental: true`. **Don't ship mesh to production yet.**
+:::caution[Beta]
+Mesh is **beta** — its API and wire protocol may change between releases, and it is not hardened for production yet. It is gated behind an explicit opt-in: `createApp({ mesh, experimental: true })`, and `createApp` **throws** if you configure `mesh` without `experimental: true`. **Don't ship mesh to production yet.**
 
-The mesh exports (`connectLink`, `createMeshControl`, `Manifest`, `MeshConfig` and the rest) are marked `@experimental` and sit outside the API freeze, so they may change in any release. A mesh change stays inside mesh: it never alters the stable API around it. See [API stability](/docs/stability/#mesh-is-alpha-and-outside-the-promise).
+The mesh exports (`connectLink`, `createMeshControl`, `Manifest`, `MeshConfig` and the rest) are marked `@experimental` and sit outside the API freeze, so they may change in any release. A mesh change stays inside mesh: it never alters the stable API around it. See [API stability](/docs/stability/#mesh-is-beta-and-outside-the-promise).
 :::
 
 A **teacup** can depend on a token that physically lives on another node — a **teapot**. `@needs('billing')` resolves the same whether `billing` runs in this process or on a remote one. There's no gRPC layer or message-pattern DSL: there's the [graph](/docs/concepts/the-graph/), and some nodes happen to live elsewhere.
@@ -450,7 +450,7 @@ The channel is authenticated, but an unauthenticated peer still gets to send byt
 
   On Node a peer that sends more than 64 KiB before its `hello` is dropped before `ws` assembles the frame. Bun and Deno offer no per-socket limit to hold that to, so there an unauthenticated peer can still make the teapot receive one frame up to the post-`hello` bound before it is refused. If untrusted peers can reach a Bun or Deno teapot's `/__mesh__/control`, limit frame size at the proxy in front of it.
 
-- **A cap on each teacup's concurrent calls.** `maxInflightPerPeer` (default 256) bounds how many RPCs one connection may have running on the teapot. Over the cap a call is refused before any work starts: the teapot answers 503 and emits `mesh:rpc:error` with `status: 503`, and the teacup's client gets `503` with `retry-after: 1`. A cancelled call keeps its slot until its work settles, so without a cap a step that ignores its abort signal lets one peer pile up unbounded work. It counts per connection. A cap that is not a positive integer fails the boot.
+- **A cap on each teacup's concurrent calls.** `maxInflightPerPeer` (default 256) bounds how many RPCs one connection may have running on the teapot. The teapot announces its cap, and the teacup holds the calls that do not fit and sends them in order as others finish. The wait counts against `timeoutMs`. A call answers `503` with `retry-after: 1` when it gets no slot in that time, when four calls per slot already wait, or when open streams hold every slot. Remote steps that overlap take a slot each, so a route with three of them uses three. A cancelled call keeps its slot until its work settles, so without a cap a step that ignores its abort signal lets one peer pile up unbounded work. It counts per connection. A cap that is not a positive integer fails the boot.
 
 :::caution[The secret travels in the handshake]
 The shared secret is sent verbatim in the `hello` frame. Over `ws://` that puts it in front of anyone on the path, so **use `wss://`**. `createApp` refuses a `ws://` teapot that is not on loopback (`localhost`, `127.0.0.0/8`, `[::1]`), before anything connects. A private network that already encrypts the link, such as a service mesh doing mutual TLS, is a real deployment the framework cannot tell apart from an exposed one, so it can opt in with `mesh: { allowInsecure: true }`; each such teapot is still logged as a warning.
@@ -499,7 +499,8 @@ What a caller and an operator see for each failure. Every row runs on Node, Deno
 | Link gives up (`reconnect: false`): a route it exported | 404 | no | `mesh:routes` | — |
 | Teapot does not answer within `timeoutMs` | 504 | no | `mesh:rpc:error` | — |
 | Teapot answers with an error | what it answered | no | — | — |
-| Over the teapot's `maxInflightPerPeer` | 503 | yes | `mesh:rpc:error` | — |
+| Over the teapot's `maxInflightPerPeer`, a slot frees within `timeoutMs` | 200, after waiting | no | — | — |
+| Over the teapot's `maxInflightPerPeer`, no slot in time | 503 | yes | `mesh:rpc:error` | — |
 | One pool member down | 200, from another member | no | `mesh:disconnect` | — |
 | Every pool member down | 503 | yes | `mesh:disconnect` | — |
 
