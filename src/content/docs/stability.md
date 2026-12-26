@@ -25,12 +25,16 @@ one with its migration.
 
 ## RC.1 to stable: fixes only
 
-No release between RC.1 and stable adds, removes, renames or narrows a public API. It does not
+With one exception so far, RC.4, no release between RC.1 and stable adds, removes, renames or narrows a public API. It does not
 deprecate anything either.
 
 If a fix turns out to need an API change, the freeze is reopened for it on purpose rather than
 bent quietly, and the CHANGELOG lists the change under `### Breaking`. So the CHANGELOG is the one
 place to check: a release candidate with no `### Breaking` section changed no public API.
+
+That has happened once: RC.4 made steps that do not need each other
+[run at the same time](/docs/whats-new/#rc4-steps-that-do-not-need-each-other-overlap) and added
+`guard: true`. [Why we reopened the freeze](https://green-tea.expressive-tea.io/blog/why-rc-4-reopened-the-freeze/).
 
 ## After stable: only the year breaks
 
@@ -100,5 +104,5 @@ offer, it builds on what is there. So code that does not use mesh is never affec
 ## What this page does not cover
 
 The [matcha](/docs/guides/cli/) CLI ships from its own repository. Since RC.1 it releases together
-with core and carries the same version: matcha `26.11.0-rc.4` scaffolds `@green-tea/core`
-`26.11.0-rc.4`. This page covers the core API only and says nothing about matcha's commands.
+with core and carries the same version: matcha `26.11.0-rc.3` scaffolds `@green-tea/core`
+`26.11.0-rc.3`. This page covers the core API only and says nothing about matcha's commands.

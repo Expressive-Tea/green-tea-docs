@@ -112,7 +112,7 @@ export default defineConfig({
             { label: 'Runtimes', slug: 'guides/runtimes' },
             { label: 'Testing', slug: 'guides/testing' },
             { label: 'AI coding agents', slug: 'guides/ai-agents' },
-            { label: 'Mesh (alpha)', slug: 'guides/mesh', badge: { text: 'alpha', variant: 'caution' } },
+            { label: 'Mesh (beta)', slug: 'guides/mesh', badge: { text: 'beta', variant: 'caution' } },
           ],
         },
         {

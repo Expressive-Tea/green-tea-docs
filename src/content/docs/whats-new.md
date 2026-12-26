@@ -5,13 +5,14 @@ description: "Review the breaking changes in RC.1, the security fixes in RC.2, t
 
 :::note[The API is frozen from RC.1]
 RC.1 is the first release candidate. From here to the first stable release, releases are fixes
-only: nothing public is added, removed, renamed or narrowed. [API stability](/docs/stability/) has
+only: nothing public is added, removed, renamed or narrowed. RC.4 is the one exception, reopened on
+purpose. [API stability](/docs/stability/) has
 the full policy, including how deprecations work after stable.
 :::
 
 ## RC.4: steps that do not need each other overlap
 
-RC.4 reopens the freeze on purpose for one change, which is listed under `### Breaking` in the
+RC.4 [reopens the freeze on purpose](https://green-tea.expressive-tea.io/blog/why-rc-4-reopened-the-freeze/) for one change, which is listed under `### Breaking` in the
 [changelog](https://github.com/Expressive-Tea/green-tea/blob/main/CHANGELOG.md).
 **Upgrade:** `npm i @green-tea/core@26.11.0-rc.4`, or `jsr:@green-tea/core@26.11.0-rc.4`.
 
