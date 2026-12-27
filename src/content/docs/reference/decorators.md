@@ -112,8 +112,9 @@ A handler's signature declares exactly what it wants, in any order.
 | `@header('name')` | one request header (singular alias of `@headers`) | `('x-trace')` · `('x-count', schema)` |
 | `@cookies(...)` | request cookies from the `Cookie` header (also `@needs('cookies')`) | `()` · `('session')` · `(['a','b'])` · `(schema)` |
 | `@cookie('name')` | one request cookie (singular alias of `@cookies`); `undefined` when absent | `('session')` · `('session', schema)` |
+| `@rawBody()` | the body's bytes as they arrived (`Uint8Array`); `undefined` without a body | `()` |
 | `@inbound()` | the incoming message stream (WebSocket) | `()` |
-| `@abort()` | the request's `AbortSignal` | `()` |
+| `@abort()` | an `AbortSignal` that fires when the client leaves before the response is complete | `()` |
 
 Passing a [Standard Schema](/docs/guides/validation/) validates and coerces the value before the handler sees it. Full details in [Argument decorators](/docs/guides/arguments/).
 
