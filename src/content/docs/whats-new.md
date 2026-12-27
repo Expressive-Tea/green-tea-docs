@@ -10,6 +10,16 @@ purpose. [API stability](/docs/stability/) has
 the full policy, including how deprecations work after stable.
 :::
 
+## 27.1.0: the raw body, and `@abort()` over HTTP
+
+Writing real apps against RC.4 found two gaps, so 27.1.0 makes one more exception to the freeze. Nothing
+is removed or renamed.
+
+- **[`@rawBody()`](/docs/guides/arguments/#the-raw-body--rawbody)** gives the body's bytes as they
+  arrived, which is what a webhook signature covers.
+- **[`@abort()`](/docs/guides/arguments/#inbound-and-abort)** was `undefined` on `@Sse`, `@Stream` and
+  buffered routes, though these docs promised a signal. It now fires on every transport.
+
 ## RC.4: steps that do not need each other overlap
 
 RC.4 [reopens the freeze on purpose](https://green-tea.expressive-tea.io/blog/why-rc-4-reopened-the-freeze/) for one change, which is listed under `### Breaking` in the

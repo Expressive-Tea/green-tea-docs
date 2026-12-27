@@ -1,6 +1,6 @@
 ---
 title: Argument decorators
-description: "Everything a handler can inject with needs, ctx, param, query, body, header, cookie, inbound, and abort."
+description: "Everything a handler can inject with needs, ctx, param, query, body, header, cookie, rawBody, inbound, and abort."
 ---
 
 A handler's signature declares exactly what it wants — in any order, nothing more. Each
@@ -21,8 +21,9 @@ most just read from the request.
 | `@header('name')` | one request header (singular alias of `@headers`) | no | `('x-trace')` · `('x-count', schema)` |
 | `@cookies(...)` | request cookies, parsed from the `Cookie` header | no | `()` · `('session')` · `(['a','b'])` · `(schema)` |
 | `@cookie('name')` | one request cookie (singular alias of `@cookies`) | no | `('session')` · `('session', schema)` |
+| `@rawBody()` | the body's bytes as they arrived | no | `()` |
 | `@inbound()` | the incoming WS message channel | no (WS only) | `()` |
-| `@abort()` | an `AbortSignal` that fires on disconnect | no (stream/WS) | `()` |
+| `@abort()` | an `AbortSignal` that fires when the client leaves | no | `()` |
 
 ## `@needs` — a graph-produced value
 
@@ -221,14 +222,45 @@ upload(@body() form: MultipartBody) {
 }
 ```
 
-## Stream decorators — `@inbound` and `@abort`
+## The raw body — `@rawBody`
 
-These are for streaming handlers:
+A webhook signature covers the exact bytes the sender wrote. `JSON.stringify(body)` does not give them
+back: spacing, number format and escapes are lost in parsing. `@rawBody()` injects those bytes as a
+`Uint8Array`, next to the parsed `@body()`. In a step, list `rawBody` in
+`needs` and read `ctx.rawBody`:
+
+```typescript
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+@Step({ provides: 'signed', needs: ['rawBody'], guard: true })
+class Signed {
+  run(ctx: any) {
+    const expected = createHmac('sha256', process.env.WEBHOOK_SECRET!).update(ctx.rawBody ?? '').digest();
+    const given = Buffer.from(String(ctx.headers['x-signature'] ?? ''), 'hex');
+    if (given.length !== expected.length || !timingSafeEqual(given, expected)) throw new Unauthorized();
+    return { signed: true };
+  }
+}
+
+@Post('/hook')
+hook(@needs('signed') _signed: true, @body() event: PaymentEvent) { /* ... */ }
+```
+
+The bytes are kept only on routes that declare them, because keeping them can double the memory a request
+holds. Reading `ctx.rawBody` without declaring it throws an error that says what to add.
+
+The body is parsed before any step runs, so a malformed one answers `400` before the signature is
+checked. `@rawBody()` is `undefined` when there is no body, on WebSockets, and in a step or route called
+over the [mesh](/docs/guides/mesh/), which carries the parsed body only: check the signature in the app
+that receives the webhook.
+
+## `@inbound` and `@abort`
 
 - **`@inbound()`** (WS only) gives you the incoming WebSocket message channel — the client's
   messages to consume. A `@Ws` handler returns the **outbound** channel.
-- **`@abort()`** (stream / WS) hands you an `AbortSignal` that fires on disconnect, so you can
-  tear down work when the client goes away.
+- **`@abort()`** hands you an `AbortSignal` that fires when the client leaves before the response is
+  complete, so you can stop work nobody will read. It does not fire when a response ends normally. In a
+  step, read `ctx.abort`.
 
 ```typescript
 @Ws('/echo')
@@ -241,6 +273,23 @@ echo(@inbound() incoming: AsyncIterable<string>) {
   return out;
 }
 ```
+
+A buffered route can pass the signal on, for example to `fetch`:
+
+```typescript
+@Get('/report')
+report(@abort() signal: AbortSignal) {
+  return fetch(UPSTREAM, { signal }).then((res) => res.json());
+}
+```
+
+:::note[Runtimes]
+Through `app.fetch` the framework learns that the client of a buffered route left from the runtime's own
+`Request.signal`. On Deno that signal is read only for a handler still running after 50 ms, because
+reading it is slow, so the abort can arrive that much later. Deno may then print a notice about
+`request.signal` and its legacy behavior. It is harmless: Green Tea ignores the abort Deno sends after a
+successful response.
+:::
 
 See [Streaming](/docs/guides/streaming/) for SSE, WebSocket duplex, and channels.
 
