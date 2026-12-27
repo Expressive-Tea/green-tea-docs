@@ -226,12 +226,13 @@ upload(@body() form: MultipartBody) {
 
 A webhook signature covers the exact bytes the sender wrote. `JSON.stringify(body)` does not give them
 back: spacing, number format and escapes are lost in parsing. `@rawBody()` injects those bytes as a
-`Uint8Array`, next to the parsed `@body()`. In a step, read `ctx.rawBody`:
+`Uint8Array`, next to the parsed `@body()`. In a step, list `rawBody` in
+`needs` and read `ctx.rawBody`:
 
 ```typescript
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-@Step({ provides: 'signed', needs: ['req'], guard: true })
+@Step({ provides: 'signed', needs: ['rawBody'], guard: true })
 class Signed {
   run(ctx: any) {
     const expected = createHmac('sha256', process.env.WEBHOOK_SECRET!).update(ctx.rawBody ?? '').digest();
@@ -244,6 +245,9 @@ class Signed {
 @Post('/hook')
 hook(@needs('signed') _signed: true, @body() event: PaymentEvent) { /* ... */ }
 ```
+
+The bytes are kept only on routes that declare them, because keeping them can double the memory a request
+holds. Reading `ctx.rawBody` without declaring it throws an error that says what to add.
 
 The body is parsed before any step runs, so a malformed one answers `400` before the signature is
 checked. `@rawBody()` is `undefined` when there is no body, on WebSockets, and in a step or route called
